@@ -117,7 +117,7 @@ def _load_cache() -> dict[str, dict]:
     if _cache is None:
         _cache = {}
         if _CACHE_FILE.exists():
-            for line in _CACHE_FILE.read_text().splitlines():
+            for line in _CACHE_FILE.read_text(encoding="utf-8").splitlines():
                 try:
                     row = json.loads(line)
                     _cache[row["key"]] = row
@@ -256,7 +256,7 @@ def chat(prompt: str, system: str = "You are a helpful assistant.", tier: str = 
             if attempt == 3 or provider == "stub":
                 raise
             wait = 2 ** attempt * 3
-            print(f"  [llm] {type(exc).__name__}: {str(exc)[:120]} -> retry in {wait}s")
+            print(f"  [llm] {type(exc).__name__} -> retry in {wait}s")
             time.sleep(wait)
     sec = time.time() - t0
     u.seconds += sec
@@ -269,7 +269,7 @@ def chat(prompt: str, system: str = "You are a helpful assistant.", tier: str = 
         row = {"key": key, "text": text, "in": tin, "out": tout, "sec": round(sec, 2)}
         with _lock:
             cache[key] = row
-            with _CACHE_FILE.open("a") as f:
+            with _CACHE_FILE.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
     return text
 
